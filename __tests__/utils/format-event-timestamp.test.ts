@@ -2,7 +2,27 @@ import { describe, expect, it } from "vitest";
 import {
   formatEventTimestamp,
   formatRelativeEventTimestamp,
+  parseEventTimestamp,
 } from "#/utils/format-event-timestamp";
+
+describe("parseEventTimestamp", () => {
+  it.each([
+    ["2026-12-23T10:30:50.846682+00:00", "2026-12-23T10:30:50.846Z"],
+    ["2026-12-23T10:30:50.846682Z", "2026-12-23T10:30:50.846Z"],
+    ["2026-12-23T05:30:50.846682-05:00", "2026-12-23T10:30:50.846Z"],
+    ["2026-12-23T10:30:50+0000", "2026-12-23T10:30:50.000Z"],
+    ["2026-12-23T10:30:50.1", "2026-12-23T10:30:50.100Z"],
+    [" 2026-12-23T10:30:50Z ", "2026-12-23T10:30:50.000Z"],
+  ])("reads %s as %s", (timestamp, expected) => {
+    expect(parseEventTimestamp(timestamp)?.toISOString()).toBe(expected);
+  });
+
+  it("returns null for missing, blank, or unparseable values", () => {
+    for (const value of [undefined, "", "   ", "not-a-date"]) {
+      expect(parseEventTimestamp(value)).toBeNull();
+    }
+  });
+});
 
 describe("formatEventTimestamp", () => {
   it.each(["en", "zh-CN"])("uses the supplied %s locale", (locale) => {
@@ -18,6 +38,11 @@ describe("formatEventTimestamp", () => {
   it("reads an offset-less agent-server timestamp as UTC", () => {
     expect(formatEventTimestamp("2026-04-16T19:32:29.828069", "en")).toBe(
       formatEventTimestamp("2026-04-16T19:32:29.828069Z", "en"),
+    );
+  });
+  it("keeps microsecond timestamps from 1.72+ servers at their instant", () => {
+    expect(formatEventTimestamp("2026-12-23T05:30:50.846682-05:00", "en")).toBe(
+      formatEventTimestamp("2026-12-23T10:30:50.846Z", "en"),
     );
   });
 });
@@ -63,6 +88,20 @@ describe("formatRelativeEventTimestamp", () => {
         now,
       ),
     ).toBe("Oct 22, 2025");
+  });
+
+  it("counts from the instant, not the wall-clock digits", () => {
+    // Reading the stamp as UTC (the pre-1.72 assumption) would make this
+    // "5 hours ago" in America/New_York instead of "1 minute ago".
+    const now = Date.parse("2026-11-11T22:24:30-05:00");
+    expect(
+      formatRelativeEventTimestamp(
+        "2026-11-11T22:23:00.123456-05:00",
+        "en",
+        "Just now",
+        now,
+      ),
+    ).toBe("1 minute ago");
   });
 
   it("uses UTC for offset-less timestamps and avoids invalid or future ages", () => {

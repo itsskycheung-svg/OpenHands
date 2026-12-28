@@ -89,7 +89,9 @@ describe("agent-server version compatibility", () => {
     "1.69.1",
     "1.70.0",
     "1.71.0",
+    "1.71.1",
     "1.71.1-rc.1",
+    "1.71.2",
   ])("rejects older version %s", (version) => {
     const error = getThrownError(() =>
       assertAgentServerVersionIsSupported(serverInfo(version)),
@@ -105,9 +107,9 @@ describe("agent-server version compatibility", () => {
 
   it.each([
     MINIMUM_COMPATIBLE_AGENT_SERVER_VERSION,
-    "1.71.2",
+    "1.72.1",
     "2.0.0",
-    " v1.71.1+build.7 ",
+    " v1.72.0+build.7 ",
   ])("accepts compatible version %s", (version) => {
     expect(() =>
       assertAgentServerVersionIsSupported(serverInfo(version)),

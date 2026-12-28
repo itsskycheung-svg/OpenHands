@@ -750,9 +750,9 @@ const MOCK_VERIFIED_MODELS_BY_PROVIDER = MOCK_MODELS.reduce<
   return acc;
 }, {});
 
-// Matches the pinned `@openhands/typescript-client`, so mock mode models a
-// server that actually ships this schema.
-const MOCK_AGENT_SERVER_VERSION = "1.71.1";
+// The compatibility floor from config/defaults.json, so mock mode models a
+// backend the version gate accepts.
+const MOCK_AGENT_SERVER_VERSION = "1.72.0";
 
 // --- Handlers for options/config/settings ---
 // Uses wildcard "*" prefix to match both relative paths and absolute URLs

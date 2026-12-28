@@ -1,6 +1,10 @@
+import { parseEventTimestamp } from "#/utils/format-event-timestamp";
+
 /**
  * Parses a date string as UTC if it doesn't have a timezone indicator.
  * This fixes the issue where ISO strings without timezone info are interpreted as local time.
+ * Shares the event-timestamp parser, so offsets and sub-millisecond
+ * precision ("2026-12-23T10:30:50.846682+00:00") are handled everywhere.
  * @param dateString ISO 8601 date string
  * @returns Date object parsed as UTC
  *
@@ -9,20 +13,8 @@
  * parseDateAsUTC("2025-12-01T11:53:37.273886Z"); // Already has timezone, parsed correctly
  * parseDateAsUTC("2025-12-01T11:53:37+00:00"); // Already has timezone, parsed correctly
  */
-export const parseDateAsUTC = (dateString: string): Date => {
-  // Check if the string already has a timezone indicator
-  // Look for 'Z' (UTC), '+' (positive offset), or '-' after the time part (negative offset)
-  const hasTimezone =
-    dateString.includes("Z") || dateString.match(/[+-]\d{2}:\d{2}$/) !== null;
-
-  if (hasTimezone) {
-    // Already has timezone info, parse normally
-    return new Date(dateString);
-  }
-
-  // No timezone indicator - append 'Z' to force UTC parsing
-  return new Date(`${dateString}Z`);
-};
+export const parseDateAsUTC = (dateString: string): Date =>
+  parseEventTimestamp(dateString) ?? new Date(NaN);
 
 /**
  * Formats a date into a compact string representing the time delta between the given date and the current date.

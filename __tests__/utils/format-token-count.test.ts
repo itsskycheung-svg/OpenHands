@@ -133,6 +133,12 @@ describe("format-time-delta", () => {
       const threeSecondsAgo = new Date("2023-12-31T23:59:57Z");
       expect(formatTimeDelta(threeSecondsAgo)).toBe("3s");
     });
+
+    it("parses ISO strings with an explicit or compact UTC offset", () => {
+      expect(formatTimeDelta("2023-12-31T22:00:00+00:00")).toBe("2h");
+      expect(formatTimeDelta("2023-12-31T22:00:00+0000")).toBe("2h");
+      expect(formatTimeDelta("2023-12-31T23:00:00.000000+00:00")).toBe("1h");
+    });
   });
 });
 

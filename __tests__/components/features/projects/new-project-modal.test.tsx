@@ -334,7 +334,7 @@ describe("NewProjectModal", () => {
       server.use(
         http.get("*/server_info", () =>
           HttpResponse.json({
-            version: "1.71.1",
+            version: "1.72.0",
             conversation_runtime: "docker",
             available_conversation_runtimes: ["docker", "local"],
           }),
@@ -512,7 +512,7 @@ describe("NewProjectModal", () => {
       server.use(
         http.get("*/server_info", () =>
           HttpResponse.json({
-            version: "1.71.1",
+            version: "1.72.0",
             conversation_runtime: "docker",
             available_conversation_runtimes: ["docker"],
           }),
